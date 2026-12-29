@@ -1,0 +1,6 @@
+kind,       name,          address,  target
+file,       "example.asm", 0x000000
+definition, write,         0x000078, 0x400078
+use,        message,       0x000083, 0x400098
+definition, exit,          0x00008E, 0x40008E
+definition, message,       0x000098, 0x400098

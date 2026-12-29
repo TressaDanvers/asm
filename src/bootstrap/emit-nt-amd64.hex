@@ -1,0 +1,204 @@
+# dos-header
+4D 5A 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 40 00 00 00
+
+# pe-header
+50 45 00 00 64 86 01 00
+00 00 00 00 00 00 00 00
+00 00 00 00 F0 00 23 00
+
+# optional-header
+0B 02 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+C0 10 00 00 00 10 00 00
+00 00 40 00 00 00 00 00
+00 10 00 00 00 02 00 00
+06 00 00 00 00 00 00 00
+06 00 00 00 00 00 00 00
+00 10 50 00 00 02 00 00
+00 00 00 00 03 00 00 00
+00 00 80 00 00 00 00 00
+00 10 00 00 00 00 00 00
+00 00 10 00 00 00 00 00
+00 10 00 00 00 00 00 00
+00 00 00 00 10 00 00 00
+
+# data-directories
+00 00 00 00 00 00 00 00
+50 10 00 00 28 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 10 00 00 28 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+
+# section-header
+2E 72 61 73 6D 00 00 00
+00 00 50 00 00 10 00 00
+00 02 00 00 00 02 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 60 00 00 E0
+
+# header-padding
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+
+# import-address-table
+86 10 00 00 00 00 00 00 # ExitProcess
+94 10 00 00 00 00 00 00 # GetStdHandle
+A4 10 00 00 00 00 00 00 # ReadFile
+B0 10 00 00 00 00 00 00 # WriteFile
+00 00 00 00 00 00 00 00 # end
+
+# import-lookup-table
+86 10 00 00 00 00 00 00 # ExitProcess
+94 10 00 00 00 00 00 00 # GetStdHandle
+A4 10 00 00 00 00 00 00 # ReadFile
+B0 10 00 00 00 00 00 00 # WriteFile
+00 00 00 00 00 00 00 00 # end
+
+# import-descriptors
+28 10 00 00             # lookup table
+00 00 00 00             # time stamp
+00 00 00 00             # forwarder chain
+78 10 00 00             # dll name
+00 10 00 00             # address table
+00 00 00 00 00 00 00 00 # end of descriptors
+00 00 00 00 00 00 00 00
+00 00 00 00
+
+# kernel32-dll-str
+4B 45 52 4E 45 4C 33 32 # KERNEL32.dll
+2E 64 6C 6C 00 00
+
+# import-names
+00 00 45 78 69 74 50 72 # ExitProcess
+6F 63 65 73 73 00
+00 00 47 65 74 53 74 64 # GetStdHandle
+48 61 6E 64 6C 65 00 00
+00 00 52 65 61 64 46 69 # ReadFile
+6C 65 00 00
+00 00 57 72 69 74 65 46 # WriteFile
+69 6C 65 00
+00 00 00 00             # padding
+
+# entry
+48 83 EC 38                # sub rsp 38 00 00 00
+B9 F6 FF FF FF             # movi ecx F6 FF FF FF
+FF 15 39 FF FF FF          # call :GetStdHandle
+48 89 C5                   # mov rbp rax
+BE 00 00 50 00             # movi esi 00 00 50 00
+
+# read
+48 89 E9                   # mov rcx rbp
+48 89 F2                   # mov rdx rsi
+41 B8 00 00 10 00          # movi r8d 00 00 10 00
+4C 8D 4C 24 28             # lea r9 &rsp+28
+48 C7 44 24 20 00 00 00 00 # store &rsp+20 00
+FF 15 19 FF FF FF          # call :ReadFile
+8B 44 24 28                # load eax &rsp+28
+48 01 C6                   # add rsi rax
+85 C0                      # test eax eax
+75 D5                      # jne :read
+49 89 F1                   # mov r9 rsi
+BE 00 00 50 00             # movi esi 00 00 50 00
+BF 00 00 70 00             # movi edi 00 00 70 00
+49 89 FA                   # mov r10 rdi
+
+31 C9                      # xor ecx ecx
+
+# byte
+4C 39 CE                   # cmp rsi r9
+73 34                      # jae :write
+31 C0                      # xor eax eax
+AC                         # lodsb
+3C 23                      # cmp al 23
+74 21                      # je :comment
+0C 20                      # ori al 20
+2C 30                      # sub al 30
+3C 09                      # cmp al 09
+76 08                      # jbe :nibble
+2C 31                      # sub al 31
+3C 05                      # cmp al 05
+77 E6                      # ja :byte
+04 0A                      # addi al 0A
+
+# nibble
+C1 E2 04                   # shl edx 04
+08 C2                      # or dl al
+83 F1 01                   # xor ecx 01
+75 DA                      # jne :byte
+88 17                      # storeb &rdi dl
+48 FF C7                   # inc rdi
+EB D3                      # jmp :byte
+
+# comment
+4C 39 CE                   # cmp rsi r9
+73 07                      # jae :write
+AC                         # lodsb
+3C 0A                      # cmp al 0A
+75 F6                      # jne :comment
+EB C7                      # jmp :byte
+
+# write
+4C 89 D6                   # mov rsi r10
+B9 F5 FF FF FF             # movi ecx F5 FF FF FF
+FF 15 AD FE FF FF          # call :GetStdHandle
+48 89 C1                   # mov rcx rax
+48 89 F2                   # mov rdx rsi
+49 89 F8                   # mov r8 rdi
+49 29 F0                   # sub r8 rsi
+4C 8D 4C 24 28             # lea r9 &rsp+28
+48 C7 44 24 20 00 00 00 00 # store &rsp+20 00
+FF 15 9D FE FF FF          # call :WriteFile
+31 C9                      # xor ecx ecx
+FF 15 7D FE FF FF          # call :ExitProcess
+
+# section-padding
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00

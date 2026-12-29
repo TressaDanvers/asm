@@ -1,0 +1,30 @@
+.TH disasm 1
+.SH NAME
+disasm \- disassembler
+.SH SYNOPSIS
+.B disasm
+[\fIoptions\fR] \fIfile\fR [\fIsymbols\fR]
+.br
+.B disasm
+input.bin symbols.sym \-d output
+.br
+.B disasm
+input.bin \-\-localized \-o output.asm
+.SH DESCRIPTION
+disasm is a disassembler for rasm machine-assembly. It forms an automorphism with asm if provided symbol files.
+.SH OPTIONS
+.TP
+.B \-\-localized
+Disassemble only, do not symbolize.
+.TP
+.BI \-d " dir"
+Place the output files into \fIdir\fR.
+.TP
+.BI \-o " file"
+Place the output into \fIfile\fR.
+.TP
+.B \-\-help
+Show this help.
+.TP
+.B \-\-version
+Show the version.

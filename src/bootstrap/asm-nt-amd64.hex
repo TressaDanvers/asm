@@ -1,0 +1,421 @@
+# dos-header
+4D 5A 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 40 00 00 00
+
+# pe-header
+50 45 00 00 64 86 01 00
+00 00 00 00 00 00 00 00
+00 00 00 00 F0 00 23 00
+
+# optional-header
+0B 02 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+C0 10 00 00 00 10 00 00
+00 00 40 00 00 00 00 00
+00 10 00 00 00 02 00 00
+06 00 00 00 00 00 00 00
+06 00 00 00 00 00 00 00
+00 10 50 00 00 02 00 00
+00 00 00 00 03 00 00 00
+00 00 80 00 00 00 00 00
+00 10 00 00 00 00 00 00
+00 00 10 00 00 00 00 00
+00 10 00 00 00 00 00 00
+00 00 00 00 10 00 00 00
+
+# data-directories
+00 00 00 00 00 00 00 00
+50 10 00 00 28 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 10 00 00 28 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+
+# section-header
+2E 72 61 73 6D 00 00 00
+00 00 50 00 00 10 00 00
+00 04 00 00 00 02 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 60 00 00 E0
+
+# header-padding
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+
+# import-address-table
+86 10 00 00 00 00 00 00 # ExitProcess
+94 10 00 00 00 00 00 00 # GetStdHandle
+A4 10 00 00 00 00 00 00 # ReadFile
+B0 10 00 00 00 00 00 00 # WriteFile
+00 00 00 00 00 00 00 00 # end
+
+# import-lookup-table
+86 10 00 00 00 00 00 00 # ExitProcess
+94 10 00 00 00 00 00 00 # GetStdHandle
+A4 10 00 00 00 00 00 00 # ReadFile
+B0 10 00 00 00 00 00 00 # WriteFile
+00 00 00 00 00 00 00 00 # end
+
+# import-descriptors
+28 10 00 00             # lookup table
+00 00 00 00             # time stamp
+00 00 00 00             # forwarder chain
+78 10 00 00             # dll name
+00 10 00 00             # address table
+00 00 00 00 00 00 00 00 # end of descriptors
+00 00 00 00 00 00 00 00
+00 00 00 00
+
+# kernel32-dll-str
+4B 45 52 4E 45 4C 33 32 # KERNEL32.dll
+2E 64 6C 6C 00 00
+
+# import-names
+00 00 45 78 69 74 50 72 # ExitProcess
+6F 63 65 73 73 00
+00 00 47 65 74 53 74 64 # GetStdHandle
+48 61 6E 64 6C 65 00 00
+00 00 52 65 61 64 46 69 # ReadFile
+6C 65 00 00
+00 00 57 72 69 74 65 46 # WriteFile
+69 6C 65 00
+00 00 00 00             # padding
+
+# entry
+48 83 EC 38                                     # sub rsp 38 00 00 00
+B9 F6 FF FF FF                                  # movi ecx F6 FF FF FF
+FF 15 39 FF FF FF                               # call :GetStdHandle
+48 89 C5                                        # mov rbp rax
+BE 00 00 50 00                                  # movi esi 00 00 50 00
+
+# read
+48 89 E9                                        # mov rcx rbp
+48 89 F2                                        # mov rdx rsi
+41 B8 00 00 10 00                               # movi r8d 00 00 10 00
+4C 8D 4C 24 28                                  # lea r9 &rsp+28
+48 C7 44 24 20 00 00 00 00                      # store &rsp+20 00
+FF 15 19 FF FF FF                               # call :ReadFile
+8B 44 24 28                                     # load eax &rsp+28
+48 01 C6                                        # add rsi rax
+85 C0                                           # test eax eax
+75 D5                                           # jne :read
+49 89 F1                                        # mov r9 rsi
+BE 00 00 50 00                                  # movi esi 00 00 50 00
+BF 00 00 70 00                                  # movi edi 00 00 70 00
+49 89 FA                                        # mov r10 rdi
+31 ED                                           # xor ebp ebp
+
+# line
+85 ED                                           # test ebp ebp
+74 17                                           # je :next-line
+80 7D FF 81                                     # cmp &rbp+ff 81
+75 11                                           # jne :next-line
+0F BE 45 01                                     # movsx eax &rbp+01
+39 45 01                                        # cmp &rbp+01 eax
+75 08                                           # jne :next-line
+C6 45 FF 83                                     # storeb &rbp+ff 83
+48 83 EF 03                                     # subi rdi 03
+
+# next-line
+4C 39 CE                                        # cmp rsi r9
+0F 83 09 01 00 00                               # jae :write
+E8 3A 01 00 00                                  # call :token
+31 ED                                           # xor ebp ebp
+BB D0 12 40 00                                  # movi ebx :table
+
+# find
+80 3B 00                                        # cmp &rbx 00
+74 37                                           # je :operands
+3A 13                                           # cmp dl &rbx
+74 05                                           # je :found
+83 C3 03                                        # addi ebx 03
+EB F2                                           # jmp :find
+
+# found
+8A 43 02                                        # load al &rbx+02
+A8 80                                           # test al 80
+74 06                                           # je :escape
+C6 07 40                                        # storeb &rdi 40
+48 FF C7                                        # inc rdi
+
+# escape
+A8 40                                           # test al 40
+74 06                                           # je :opcode
+C6 07 0F                                        # storeb &rdi 0F
+48 FF C7                                        # inc rdi
+
+# opcode
+8A 4B 01                                        # load cl &rbx+01
+88 0F                                           # storeb &rdi cl
+48 FF C7                                        # inc rdi
+A8 80                                           # test al 80
+74 0B                                           # je :operands
+48 89 FD                                        # mov rbp rdi
+24 38                                           # andi al 38
+0C C0                                           # ori al C0
+AA                                              # stosb
+45 31 C0                                        # xor r8d r8d
+
+# operands
+80 7E FF 0A                                     # cmp &rsi+ff 0A
+74 8E                                           # je :line
+E8 EC 00 00 00                                  # call :token
+80 3B 26                                        # cmp &rbx 26
+72 F0                                           # jb :operands
+74 60                                           # je :memory
+80 3B 72                                        # cmp &rbx 72
+74 14                                           # je :register
+80 7B 02 20                                     # cmp &rbx+02 20
+77 0E                                           # ja :register
+80 7B 01 6C                                     # cmp &rbx+01 6C
+74 08                                           # je :register
+E8 08 01 00 00                                  # call :hex
+AA                                              # stosb
+EB D5                                           # jmp :operands
+
+# register
+80 3B 65                                        # cmp &rbx 65
+74 0D                                           # je :prefixed
+80 3B 72                                        # cmp &rbx 72
+75 0B                                           # jne :number
+85 ED                                           # test ebp ebp
+74 28                                           # je :indirect
+80 4D FE 08                                     # or &rbp+fe 08
+
+# prefixed
+48 FF C3                                        # inc rbx
+
+# number
+80 3B 40                                        # cmp &rbx 40
+73 0A                                           # jae :named
+80 4D FE 04                                     # or &rbp+fe 04
+8A 03                                           # load al &rbx
+24 01                                           # andi al 01
+EB 05                                           # jmp :place
+
+# named
+E8 BE 00 00 00                                  # call :index
+
+# place
+44 88 C1                                        # mov cl r8b
+D2 E0                                           # shl al cl
+08 45 00                                        # or &rbp al
+41 B0 03                                        # movi r8b 03
+EB 9F                                           # jmp :operands
+
+# indirect
+48 FF C3                                        # inc rbx
+E8 A9 00 00 00                                  # call :index
+0C E0                                           # ori al E0
+C6 47 FF FF                                     # storeb &rdi+ff FF
+AA                                              # stosb
+EB 8E                                           # jmp :operands
+
+# memory
+53                                              # push rbx
+48 83 C3 02                                     # addi rbx 02
+E8 96 00 00 00                                  # call :index
+5B                                              # pop rbx
+88 C1                                           # mov cl al
+8A 45 00                                        # load al &rbp
+C0 E0 03                                        # shl al 03
+24 38                                           # andi al 38
+08 C8                                           # or al cl
+80 7B 04 2B                                     # cmp &rbx+04 2B
+74 05                                           # je :displaced
+80 F9 05                                        # cmpi cl 05
+75 02                                           # jne :base
+
+# displaced
+0C 40                                           # ori al 40
+
+# base
+88 45 00                                        # storeb &rbp al
+80 F9 04                                        # cmpi cl 04
+75 03                                           # jne :offset
+B0 24                                           # movi al 24
+AA                                              # stosb
+
+# offset
+F6 45 00 40                                     # test &rbp 40
+74 12                                           # je :next
+31 C0                                           # xor eax eax
+80 7B 04 2B                                     # cmp &rbx+04 2B
+75 09                                           # jne :store
+48 83 C3 05                                     # addi rbx 05
+E8 78 00 00 00                                  # call :hex
+
+# store
+AA                                              # stosb
+# next
+41 B0 03                                        # movi r8b 03
+E9 3F FF FF FF                                  # jmp :operands
+
+# write
+4C 89 D6                                        # mov rsi r10
+B9 F5 FF FF FF                                  # movi ecx F5 FF FF FF
+FF 15 B9 FD FF FF                               # call :GetStdHandle
+48 89 C1                                        # mov rcx rax
+48 89 F2                                        # mov rdx rsi
+49 89 F8                                        # mov r8 rdi
+49 29 F0                                        # sub r8 rsi
+4C 8D 4C 24 28                                  # lea r9 &rsp+28
+48 C7 44 24 20 00 00 00 00                      # store &rsp+20 00
+FF 15 A9 FD FF FF                               # call :WriteFile
+31 C9                                           # xor ecx ecx
+FF 15 89 FD FF FF                               # call :ExitProcess
+
+# token
+48 89 F3                                        # mov rbx rsi
+31 D2                                           # xor edx edx
+
+# char
+AC                                              # lodsb
+3C 23                                           # cmp al 23
+74 0B                                           # je :comment
+3C 20                                           # cmp al 20
+76 0C                                           # jbe :end
+6B D2 22                                        # imul edx edx 22
+00 C2                                           # add dl al
+EB F0                                           # jmp :char
+
+# comment
+AC                                              # lodsb
+3C 0A                                           # cmp al 0A
+75 FB                                           # jne :comment
+
+# end
+C3                                              # ret
+
+# index
+66 8B 03                                        # load ax &rbx
+80 FC 6C                                        # cmp ah 6C
+75 02                                           # jne :search
+B4 78                                           # movi ah 78
+
+# search
+57                                              # push rdi
+BF 3D 13 40 00                                  # movi edi :registers
+B9 08 00 00 00                                  # movi ecx 08
+66 F2 AF                                        # repne scasw
+5F                                              # pop rdi
+B0 07                                           # movi al 07
+28 C8                                           # sub al cl
+C3                                              # ret
+
+# hex
+8A 03                                           # load al &rbx
+E8 10 00 00 00                                  # call :digit
+C0 E0 04                                        # shl al 04
+88 C4                                           # mov ah al
+8A 43 01                                        # load al &rbx+01
+E8 03 00 00 00                                  # call :digit
+08 E0                                           # or al ah
+C3                                              # ret
+
+# digit
+A8 40                                           # test al 40
+74 02                                           # je :decimal
+04 09                                           # addi al 09
+
+# decimal
+24 0F                                           # andi al 0F
+C3                                              # ret
+
+# table
+B0 01 80                                        # add
+30 09 80                                        # or
+04 21 80                                        # and
+38 29 80                                        # sub
+10 31 80                                        # xor
+F6 39 80                                        # cmp
+68 89 80                                        # mov
+95 89 80                                        # store
+2C 88 80                                        # storeb
+E2 8B 80                                        # load
+66 B6 C0                                        # loadb
+82 FF B0                                        # push
+EE 8F 80                                        # pop
+EA F7 90                                        # not
+2A F7 A0                                        # mul
+F8 F7 B0                                        # div
+88 C1 A0                                        # shl
+8E C1 A8                                        # shr
+A0 C1 B8                                        # sar
+39 C7 80                                        # movi
+C9 81 80                                        # addi
+F1 81 A0                                        # andi
+D9 81 A8                                        # subi
+15 81 B8                                        # cmpi
+60 E8 00                                        # call
+92 E9 00                                        # jmp
+A6 C3 00                                        # ret
+D1 05 40                                        # sys
+79 84 40                                        # je
+A9 85 40                                        # jne
+80 8C 40                                        # jl
+65 8E 40                                        # jle
+76 82 40                                        # jb
+EF 83 40                                        # jae
+11 86 40                                        # jbe
+75 87 40                                        # ja
+00                                              # end
+
+# registers
+61 78 63 78 64 78 62 78 73 70 62 70 73 69 64 69 # ax cx dx bx sp bp si di
+# section-padding
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00
+00 00 00

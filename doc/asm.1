@@ -1,0 +1,39 @@
+.TH asm 1
+.SH NAME
+asm \- machine-instruction assembler
+.SH SYNOPSIS
+.B asm
+[\fIoptions\fR] \fIfile\fR...
+.br
+.B asm
+input.asm \-o output.bin
+.br
+.B asm \-\-hex
+input.asm
+.SH DESCRIPTION
+asm is a machine-instruction assembler built for a reduced instruction set over amd64.
+.SH OPTIONS
+.TP
+.B \-\-hex
+Assemble only, do not emit.
+.TP
+.B \-\-resolve
+Resolve names only, do not assemble.
+.TP
+.B \-\-no\-packing
+Do not pack instructions.
+.TP
+.BI \-\-symbols " file"
+Place resolved names into \fIfile\fR.
+.TP
+.BI \-o " file"
+Place the output into \fIfile\fR.
+.TP
+.BI \-d " dir"
+Place the output files into \fIdir\fR.
+.TP
+.B \-\-help
+Show this help.
+.TP
+.B \-\-version
+Show the version.
