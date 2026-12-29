@@ -116,6 +116,47 @@ image-padding-done:
 pop rax
 ret
 
+find-pe-header-fault:
+push rdx
+load eax &rdi+30
+andi rax ff ff 00 00
+cmpi eax 64 86 00 00
+movi eax :machine-fault-str
+jne :find-pe-header-fault-done
+load eax &rdi+42
+andi rax ff ff 00 00
+subi rax 02 00 00 00
+cmpi rax 01 00 00 00
+movi eax :subsystem-fault-str
+ja :find-pe-header-fault-done
+load rax &rdi+36
+andi rax ff ff 00 00
+movi eax :load-address-fault-str
+jne :find-pe-header-fault-done
+load rax &rdi+36
+or rax rax
+movi eax :load-address-fault-str
+je :find-pe-header-fault-done
+load eax &rdi+32
+subi rax 00 14 00 00
+load rdx &rdi+08
+subi rdx 00 06 00 00
+cmp rax rdx
+movi eax :entry-point-fault-str
+jae :find-pe-header-fault-done
+load eax &rdi+3e
+load rdx &rdi+08
+subi rdx 00 02 00 00
+cmp rax rdx
+movi eax :memory-size-fault-str
+jb :find-pe-header-fault-done
+xor eax eax
+find-pe-header-fault-done:
+pop rdx
+ret
+subsystem-fault-str:
+db "subsystem fault: " 00
+
 encode-pe-header:
 push rbx
 push rdx

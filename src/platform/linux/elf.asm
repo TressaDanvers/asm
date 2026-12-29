@@ -16,6 +16,87 @@ store &rax+28 rdx
 load rdx &rax+4b
 ret
 
+find-elf-header-fault:
+push rdx
+load eax &rdi+35
+andi rax ff ff 00 00
+cmpi eax 3e 00 00 00
+movi eax :machine-fault-str
+jne :find-elf-header-fault-done
+load eax &rdi+33
+andi rax ff ff 00 00
+subi rax 02 00 00 00
+cmpi rax 01 00 00 00
+movi eax :file-type-fault-str
+ja :find-elf-header-fault-done
+load eax &rdi+43
+cmpi eax 01 00 00 00
+movi eax :segment-type-fault-str
+jne :find-elf-header-fault-done
+load eax &rdi+47
+andi rax 01 00 00 00
+movi eax :segment-flags-fault-str
+je :find-elf-header-fault-done
+load rax &rdi+4b
+andi rax ff 0f 00 00
+movi eax :load-address-fault-str
+jne :find-elf-header-fault-done
+load eax &rdi+33
+andi rax ff ff 00 00
+load rdx &rdi+4b
+or rdx rdx
+jne :find-elf-header-fault-entry
+cmpi eax 02 00 00 00
+movi eax :load-address-fault-str
+je :find-elf-header-fault-done
+find-elf-header-fault-entry:
+call :is-elf-entry-valid
+or eax eax
+movi eax :entry-point-fault-str
+je :find-elf-header-fault-done
+load rax &rdi+5b
+load rdx &rdi+08
+cmp rax rdx
+movi eax :memory-size-fault-str
+jb :find-elf-header-fault-done
+xor eax eax
+find-elf-header-fault-done:
+pop rdx
+ret
+file-type-fault-str:
+db "file type fault: " 00
+segment-type-fault-str:
+db "segment type fault: " 00
+segment-flags-fault-str:
+db "segment flags fault: " 00
+
+is-elf-entry-valid:
+push rdx
+load rax &rdi+37
+or rax rax
+jne :is-elf-entry-valid-range
+load eax &rdi+33
+andi rax ff ff 00 00
+cmpi eax 03 00 00 00
+je :is-elf-entry-valid-yes
+is-elf-entry-valid-range:
+load rax &rdi+37
+load rdx &rdi+4b
+sub rax rdx
+subi rax 78 00 00 00
+load rdx &rdi+08
+subi rdx 78 00 00 00
+cmp rax rdx
+jae :is-elf-entry-valid-no
+is-elf-entry-valid-yes:
+movi eax 01 00 00 00
+pop rdx
+ret
+is-elf-entry-valid-no:
+xor eax eax
+pop rdx
+ret
+
 encode-elf-header:
 push rax
 push rbx

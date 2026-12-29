@@ -30,6 +30,7 @@ push rsi
 call :invoke-producer
 call :pack-forms
 call :resolve-names
+call :require-loadable-sememes
 mov rax rsi
 pop rsi
 pop rcx
@@ -41,6 +42,7 @@ push rsi
 call :invoke-producer
 call :pack-forms
 call :require-no-names
+call :require-loadable-sememes
 mov rax rsi
 pop rsi
 pop rcx
@@ -61,6 +63,7 @@ push rcx
 push rsi
 call :invoke-producer
 call :resolve-names
+call :require-loadable-sememes
 mov rax rsi
 pop rsi
 pop rcx
@@ -71,6 +74,7 @@ push rcx
 push rsi
 call :invoke-producer
 call :require-no-names
+call :require-loadable-sememes
 mov rax rsi
 pop rsi
 pop rcx
@@ -456,6 +460,115 @@ pop rsi
 pop rbx
 pop rax
 ret
+require-loadable-sememes:
+push rax
+push rbx
+push rcx
+push rdx
+push rdi
+push rbp
+mov rbp rdi
+mov rcx rbx
+xor ebx ebx
+xor edx edx
+require-loadable-sememes-loop:
+call :fill-of-dynarray
+cmp rbx rax
+jae :require-loadable-sememes-done
+call :load-reference-in-dynarray
+addi rbx 01 00 00 00
+mov rdi rax
+loadb eax &rdi
+cmpi eax fd 00 00 00
+je :require-loadable-sememes-file
+jae :require-loadable-sememes-loop
+cmpi eax 4b 00 00 00
+je :require-loadable-sememes-elf
+cmpi eax 4c 00 00 00
+je :require-loadable-sememes-pe
+call :find-label-use-fault
+jmp :require-loadable-sememes-check
+require-loadable-sememes-elf:
+call :find-elf-header-fault
+jmp :require-loadable-sememes-check
+require-loadable-sememes-pe:
+call :find-pe-header-fault
+require-loadable-sememes-check:
+or rax rax
+je :require-loadable-sememes-loop
+mov rsi rax
+jmp :sememe-fault
+require-loadable-sememes-file:
+call :load-file-source
+mov rcx rax
+addi rdx 01 00 00 00
+jmp :require-loadable-sememes-loop
+require-loadable-sememes-done:
+pop rbp
+pop rdi
+pop rdx
+pop rcx
+pop rbx
+pop rax
+ret
+
+find-label-use-fault:
+call :is-sign-extended-label-use
+or eax eax
+je :find-label-use-fault-none
+load rax &rdi+08
+shr rax 1f
+or rax rax
+je :find-label-use-fault-none
+movi eax :label-address-fault-str
+ret
+find-label-use-fault-none:
+xor eax eax
+ret
+label-address-fault-str:
+db "label address fault: " 00
+
+is-sign-extended-label-use:
+loadb eax &rdi+05
+or eax eax
+je :is-sign-extended-label-use-no
+loadb eax &rdi+02
+or eax eax
+jne :is-sign-extended-label-use-no
+call :second-operand-spec
+cmpi eax 43 00 00 00
+jne :is-sign-extended-label-use-no
+movi eax 01 00 00 00
+ret
+is-sign-extended-label-use-no:
+xor eax eax
+ret
+
+sememe-fault:
+mov rbx rcx
+load rdx &rdi+10
+load rcx &rdi+18
+load rdi &rdi+20
+jmp :semantic-fault
+
+machine-fault-str:
+db "machine fault: " 00
+entry-point-fault-str:
+db "entry point fault: " 00
+memory-size-fault-str:
+db "memory size fault: " 00
+
+load-file-source:
+push rbx
+push rsi
+mov rsi rbp
+mov rbx rdx
+call :get-in-dynarray
+load rax &rax+10
+pop rsi
+pop rbx
+ret
+
 name-fault:
 mov rbp rdi
 mov rdi rbx
@@ -486,14 +599,8 @@ mov rdx rax
 movi esi :name-fault-str
 jmp :member-fault
 name-fault-file:
-push rbx
-push rsi
-mov rsi rbp
-mov rbx rdx
-call :get-in-dynarray
-load rdi &rax+10
-pop rsi
-pop rbx
+call :load-file-source
+mov rdi rax
 addi rdx 01 00 00 00
 jmp :name-fault-find
 
@@ -696,6 +803,16 @@ add rax rax
 movi ebx :mnemonic-operand-list
 add rbx rax
 loadb eax &rbx
+pop rbx
+ret
+
+second-operand-spec:
+push rbx
+loadb eax &rdi
+add rax rax
+movi ebx :mnemonic-operand-list
+add rbx rax
+loadb eax &rbx+01
 pop rbx
 ret
 
