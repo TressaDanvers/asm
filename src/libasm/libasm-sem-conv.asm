@@ -549,9 +549,6 @@ loadb ecx &rbx+01
 cmpi ecx 20 00 00 00
 je :simple-form-memory
 xor eax eax
-cmpi ecx 42 00 00 00
-jne :simple-form-done
-loadb eax &rdi+05
 jmp :simple-form-done
 simple-form-memory:
 loadb eax &rdi+06
